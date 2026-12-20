@@ -878,6 +878,7 @@
                 <option value="hero">Super-Herói (capa)</option>
                 <option value="cool">Descolado (óculos + corrente)</option>
                 <option value="wizard">Mago (chapéu estrelado)</option>
+                <option value="gym">Academia (faixa + regata + halter)</option>
               </select>
             </div>
             <div class="toggle-row">
@@ -914,6 +915,7 @@
                 <option value="garden">Jardim (dia/noite)</option>
                 <option value="night">Noite estrelada</option>
                 <option value="oled">OLED Preto</option>
+                <option value="gym">Academia (treino)</option>
               </select>
             </div>
             <div class="toggle-row">
@@ -1543,8 +1545,8 @@
       let touchHandledAsGesture = false;
 
       // Scene particles (birds, flowers, stars, fireflies)
-      const sceneOrder = ['garden', 'night', 'oled'];
-      const sceneNames = { garden: 'Jardim', night: 'Noite estrelada', oled: 'OLED Preto' };
+      const sceneOrder = ['garden', 'night', 'gym', 'oled'];
+      const sceneNames = { garden: 'Jardim', night: 'Noite estrelada', gym: 'Academia', oled: 'OLED Preto' };
       const btnScene = document.getElementById('btn-scene');
       btnScene.addEventListener('click', () => {
         const idx = sceneOrder.indexOf(prefs.scene || 'garden');
@@ -1794,7 +1796,146 @@
 
         // === BACKGROUND SCENE (Jardim / Noite / OLED) ===
         const sceneMode = prefs.scene || 'garden';
-        if (sceneMode !== 'oled') {
+        if (sceneMode === 'gym') {
+          // === v20_gym_machines_dumbbells: Cenário de Academia Moderna ===
+          const floorY = h * 0.86;
+          // Back dark-slate studio wall
+          const wall = ctx.createLinearGradient(0, 0, 0, floorY);
+          wall.addColorStop(0, '#111827');
+          wall.addColorStop(0.55, '#1e293b');
+          wall.addColorStop(1, '#0f172a');
+          ctx.fillStyle = wall;
+          ctx.fillRect(0, 0, w, floorY);
+
+          // Overhead soft ceiling spotlight cones
+          for (const lx of [w * 0.28, w * 0.72]) {
+            const spot = ctx.createRadialGradient(lx, 0, 6, lx, floorY * 0.55, w * 0.34);
+            spot.addColorStop(0, 'rgba(255,247,214,0.22)');
+            spot.addColorStop(0.6, 'rgba(56,189,248,0.06)');
+            spot.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = spot;
+            ctx.fillRect(0, 0, w, floorY);
+            // Fixture lamp bar
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(lx - 22, 0, 44, 5);
+          }
+
+          // Large wall mirror panel with soft glass sheen
+          const mx = w * 0.14, my = h * 0.20, mw = w * 0.72, mh = floorY - my - 8;
+          ctx.save();
+          ctx.fillStyle = 'rgba(148,163,184,0.10)';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 4;
+          traceCapsule(mx, my, mw, mh, 10);
+          ctx.fill(); ctx.stroke();
+          // Mirror diagonal sheen
+          ctx.fillStyle = 'rgba(255,255,255,0.045)';
+          ctx.beginPath();
+          ctx.moveTo(mx + mw * 0.12, my + 4);
+          ctx.lineTo(mx + mw * 0.28, my + 4);
+          ctx.lineTo(mx + mw * 0.08, my + mh - 4);
+          ctx.lineTo(mx + 4, my + mh - 4);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+
+          // Subtle motivational neon sign above mirror
+          ctx.save();
+          ctx.font = `700 ${Math.max(11, Math.round(h * 0.036))}px system-ui, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#38bdf8';
+          ctx.shadowColor = '#0ea5e9';
+          ctx.shadowBlur = 12;
+          ctx.globalAlpha = 0.85;
+          ctx.fillText('FOCO & TREINO', w * 0.5, Math.max(24, my - 10));
+          ctx.restore();
+
+          // v20_gym_machines_dumbbells: Rack de Halteres (esquerda) + Banco de Supino (fundo)
+          ctx.save();
+          // Two-tier dumbbell rack on the left
+          const rx = w * 0.05, rw = Math.max(76, w * 0.17);
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(rx + 6, floorY - 58, 6, 58);
+          ctx.fillRect(rx + rw - 12, floorY - 58, 6, 58);
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(rx, floorY - 52, rw, 6);
+          ctx.fillRect(rx, floorY - 26, rw, 6);
+          for (const shelfY of [floorY - 56, floorY - 30]) {
+            const count = 3;
+            for (let i = 0; i < count; i++) {
+              const dx = rx + (rw / (count + 1)) * (i + 1);
+              ctx.fillStyle = '#94a3b8';
+              ctx.fillRect(dx - 8, shelfY - 2, 16, 4);
+              ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.4;
+              traceCapsule(dx - 11, shelfY - 7, 5, 14, 2); ctx.fill(); ctx.stroke();
+              traceCapsule(dx + 6,  shelfY - 7, 5, 14, 2); ctx.fill(); ctx.stroke();
+            }
+          }
+          ctx.restore();
+
+          // Weight bench + upright squat/bench rack (mid-left background)
+          ctx.save();
+          const benchX = w * 0.30;
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(benchX - 2, floorY - 76, 6, 76);
+          ctx.fillRect(benchX + 58, floorY - 30, 6, 30);
+          ctx.fillRect(benchX + 4, floorY - 30, 56, 6);
+          // Padded bench seat
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+          traceCapsule(benchX - 10, floorY - 38, 78, 12, 5); ctx.fill(); ctx.stroke();
+          // Rack barbell bar resting on top posts
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(benchX - 26, floorY - 72, 56, 4);
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.4;
+          traceCapsule(benchX - 26, floorY - 84, 7, 28, 3); ctx.fill(); ctx.stroke();
+          traceCapsule(benchX + 23, floorY - 84, 7, 28, 3); ctx.fill(); ctx.stroke();
+          ctx.restore();
+
+          // Small pulley tower / cable machine on far right
+          ctx.save();
+          const tx = w * 0.90;
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(tx - 10, floorY - 120, 8, 120);
+          ctx.fillRect(tx + 8, floorY - 120, 8, 120);
+          ctx.fillRect(tx - 14, floorY - 122, 34, 8);
+          // Stacked weight plates
+          for (let p = 0; p < 5; p++) {
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+            ctx.fillRect(tx - 6, floorY - 18 - p * 12, 18, 9);
+            ctx.strokeRect(tx - 6, floorY - 18 - p * 12, 18, 9);
+          }
+          // Vertical guide rod & handle
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(tx + 3, floorY - 114); ctx.lineTo(tx + 3, floorY - 78); ctx.stroke();
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(tx - 4, floorY - 78, 14, 4);
+          ctx.restore();
+
+          // Barbell with weight plates on the right
+          ctx.save();
+          const bx = w * 0.82, by = floorY - 18;
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(bx - 48, by - 3, 96, 6);
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+            traceCapsule(bx + side * 34 - 7, by - 22, 14, 44, 5); ctx.fill(); ctx.stroke();
+            traceCapsule(bx + side * 22 - 5, by - 16, 10, 32, 4); ctx.fill(); ctx.stroke();
+          }
+          ctx.restore();
+
+          // Rubberized gym floor with subtle grid lines
+          const fl = ctx.createLinearGradient(0, floorY, 0, h);
+          fl.addColorStop(0, '#1f2937');
+          fl.addColorStop(1, '#090d16');
+          ctx.fillStyle = fl;
+          ctx.fillRect(0, floorY, w, h - floorY);
+          ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(w, floorY); ctx.stroke();
+          for (let i = 1; i < 8; i++) {
+            const gx = (w / 8) * i;
+            ctx.beginPath(); ctx.moveTo(gx, floorY); ctx.lineTo(gx + (gx - w / 2) * 0.35, h); ctx.stroke();
+          }
+        } else if (sceneMode !== 'oled') {
           const hour = new Date().getHours();
           const isNight = (sceneMode === 'night') || (hour >= 18 || hour < 6);
           const isSunset = (sceneMode === 'garden') && (hour >= 16 && hour < 18);
@@ -2050,7 +2191,7 @@
         const mouthY = cy + eyeHBase * 0.68;
         const breathe = Math.sin(now / 700) * (2.5 * baseScale);
 
-        // v18_smaller_head_bigger_ears: soft 3D matte-clay chibi plush renderer (matches reference image directly, works 100% everywhere!)
+        // v19_gym_scene_and_outfit: soft 3D matte-clay chibi plush renderer (matches reference image directly, works 100% everywhere!)
         const _pId = prefs.character || 'neko';
         const _pOut = prefs.outfit || 'classic';
         const _pPal = {
@@ -2205,6 +2346,29 @@
           ctx.fillStyle = scG;
           traceCapsule(-44 * _sc, -88 * _sc, 88 * _sc, 17 * _sc, 8.5 * _sc); ctx.fill();
           traceCapsule(18 * _sc, -76 * _sc, 16 * _sc, 30 * _sc, 7 * _sc); ctx.fill();
+          ctx.restore();
+        } else if (_pOut === 'gym') {
+          // Sporty gym tank top on torso
+          ctx.save();
+          ctx.beginPath(); ctx.ellipse(0, _torsoCY, _torsoRX, _torsoRY, 0, 0, Math.PI * 2); ctx.clip();
+          const tg = ctx.createLinearGradient(0, _torsoCY - 30 * _sc, 0, _torsoCY + 34 * _sc);
+          tg.addColorStop(0, '#0284c7'); tg.addColorStop(1, '#0c4a6e');
+          ctx.fillStyle = tg;
+          ctx.fillRect(-38 * _sc, _torsoCY - 22 * _sc, 76 * _sc, 62 * _sc);
+          // White sporty stripe across chest
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          ctx.fillRect(-38 * _sc, _torsoCY + 2 * _sc, 76 * _sc, 6 * _sc);
+          ctx.restore();
+          // Cute mini dumbbell held in right hand!
+          ctx.save();
+          const lift = Math.sin(now / 360) * 6 * _sc;
+          ctx.translate(58 * _sc, _torsoCY + 8 * _sc - lift);
+          ctx.rotate(-0.25);
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(-14 * _sc, -2.5 * _sc, 28 * _sc, 5 * _sc);
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6 * _sc;
+          traceCapsule(-18 * _sc, -10 * _sc, 8 * _sc, 20 * _sc, 3 * _sc); ctx.fill(); ctx.stroke();
+          traceCapsule( 10 * _sc, -10 * _sc, 8 * _sc, 20 * _sc, 3 * _sc); ctx.fill(); ctx.stroke();
           ctx.restore();
         } else if (_pOut === 'suit') {
           ctx.save();
@@ -2422,7 +2586,17 @@
         }
 
         // === 11. OUTFIT HEADGEAR (Wizard Hat & Cool Sunglasses) ===
-        if (_pOut === 'wizard') {
+        if (_pOut === 'gym') {
+          // Sporty red & white sweatband across the forehead!
+          ctx.save();
+          ctx.beginPath(); ctx.ellipse(0, _headCY, _headRX, _headRY, 0, 0, Math.PI * 2); ctx.clip();
+          const hbY = _headCY - 28 * _sc;
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(-_headRX, hbY, _headRX * 2, 13 * _sc);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-_headRX, hbY + 4.5 * _sc, _headRX * 2, 4 * _sc);
+          ctx.restore();
+        } else if (_pOut === 'wizard') {
           ctx.save();
           ctx.fillStyle = '#6d28d9';
           ctx.beginPath(); ctx.ellipse(0, _headCY - 44 * _sc, 60 * _sc, 12 * _sc, -0.05, 0, Math.PI * 2); ctx.fill();
@@ -2663,14 +2837,15 @@
         showToast('Personagem: ' + charThemes[prefs.character].name);
       });
 
-      const outfitOrder = ['classic', 'scarf', 'suit', 'hero', 'cool', 'wizard'];
+      const outfitOrder = ['classic', 'scarf', 'suit', 'hero', 'cool', 'wizard', 'gym'];
       const outfitNames = {
         classic: 'Clássico',
         scarf: 'Frio (gorro + cachecol)',
         suit: 'Elegante (gravata + cartola)',
         hero: 'Super-Herói (capa)',
         cool: 'Descolado (óculos + corrente)',
-        wizard: 'Mago (chapéu estrelado)'
+        wizard: 'Mago (chapéu estrelado)',
+        gym: 'Academia (faixa + halter)'
       };
       document.getElementById('btn-outfit').addEventListener('click', () => {
         const idx = outfitOrder.indexOf(prefs.outfit || 'classic');
