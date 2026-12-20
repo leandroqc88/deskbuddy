@@ -1661,7 +1661,7 @@
           setMood('happy', true);
           spawnParticles('heart', p.x, p.y - 16, 6);
           showToast('Aperto gostoso!');
-          speakText('Eita, que apertão gostoso!');
+          speakText('Opa, pegou firme!');
         } else if (p.ny < 0.32) {
           // Toque rápido na cabeça = carinho
           setMood('love', true);
@@ -1673,7 +1673,7 @@
           spawnParticles('sparkle', p.x, p.y, 7);
           playBeep('tap');
           showToast('Cócegas! Haha!');
-          speakText('Haha, para com isso, faz cócegas!');
+          speakText('Ei, isso faz cócegas!');
         } else {
           // Toque rápido no meio do rosto = BOOP!
           setMood('surprised', true);
@@ -2969,19 +2969,19 @@
         // Conversa natural offline (respostas prontas divertidas)
         if (/^(oi|olá|ola|e aí|eai|fala)/.test(text)) {
           setMood('happy', true);
-          const reply = 'Oi! Tudo bem? Como posso te ajudar na mesa hoje?';
+          const reply = 'Oi! Como posso ajudar hoje?';
           setVoiceStatus(reply);
           speakText(reply);
           return;
         }
         if (text.includes('bom dia')) {
           setMood('happy', true);
-          const r = 'Bom dia! Bora ter um dia produtivo!';
+          const r = 'Bom dia! Pronto para começar?';
           setVoiceStatus(r); speakText(r); return;
         }
         if (text.includes('boa tarde')) {
           setMood('happy', true);
-          const r = 'Boa tarde! Já bebeu água hoje?';
+          const r = 'Boa tarde! Lembre de beber água.';
           setVoiceStatus(r); speakText(r); return;
         }
         if (text.includes('boa noite')) {
@@ -2991,7 +2991,7 @@
         }
         if (text.includes('tudo bem') || text.includes('como você está') || text.includes('como voce ta')) {
           setMood('happy', true);
-          const r = 'Estou ótimo, com a bateria cheia e pronto para te ajudar!';
+          const r = 'Tudo certo por aqui, pronto para ajudar.';
           setVoiceStatus(r); speakText(r); return;
         }
         if (text.includes('quem é você') || text.includes('quem e voce') || text.includes('seu nome')) {
@@ -3007,8 +3007,8 @@
         if (text.includes('piada')) {
           setMood('happy', true);
           const jokes = [
-            'Por que o computador foi ao médico? Porque estava com vírus!',
-            'O que o zero disse para o oito? Belo cinto!',
+            'Por que o código não compilou? Porque ele preferiu o fim de semana.',
+            'Qual é o atalho mais rápido? O que você já decorou.',
             'Por que o programador confundiu o Halloween com o Natal? Porque octal 31 é igual a decimal 25.'
           ];
           const r = jokes[Math.floor(Math.random() * jokes.length)];
@@ -3016,7 +3016,7 @@
         }
         if (text.includes('motiva') || text.includes('frase')) {
           setMood('focus', true);
-          const r = 'Um passo de cada vez também leva longe. Vamos focar no próximo!';
+          const r = 'Um passo de cada vez. Vamos no próximo.';
           setVoiceStatus(r); speakText(r); return;
         }
 
@@ -3039,7 +3039,7 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{
+              systemInstruction: { parts: [{ text: "Responda em português do Brasil, curto (1 a 2 frases), natural para TTS, sem gírias forçadas ou emojis." }] }, contents: [{
                 parts: [{
                   text: `Você é o DeskBuddy (${(charThemes[prefs.character] || charThemes.neko).name}), ${getVoiceProfile().persona}, falando em português brasileiro. Responda no estilo do personagem de forma curta (1 a 2 frases) e natural para ser lida em voz alta. Pergunta do usuário: ${userText}`
                 }]
