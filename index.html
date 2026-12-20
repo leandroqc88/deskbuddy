@@ -1657,23 +1657,28 @@
 
         const p = getStageCoords(clientX, clientY);
         if (heldMs > 420) {
+          // Só reage/fala se o toque estiver dentro do corpo do personagem
+          const _hitChar = (typeof p === 'object' && p !== null)
+            ? ((p.hit !== undefined ? Boolean(p.hit) : (Math.abs((p.nx ?? 0.5) - 0.5) <= 0.24 && (p.ny ?? 0.5) >= 0.14 && (p.ny ?? 0.5) <= 0.92)))
+            : true;
+          if (!_hitChar) { return; }
           // Segurar pressionado = APERTO / ABRAÇO
           setMood('happy', true);
           spawnParticles('heart', p.x, p.y - 16, 6);
-          showToast('Aperto gostoso!');
-          speakText('Opa, pegou firme!');
+          showToast('Segurando firme.');
+          speakText('Segura firme aí.');
         } else if (p.ny < 0.32) {
           // Toque rápido na cabeça = carinho
           setMood('love', true);
           spawnParticles('heart', p.x, p.y, 5);
-          showToast('Carinho na cabeça!');
+          showToast('Valeu pelo carinho.');
         } else if (p.ny > 0.58) {
           // Toque na barriga/peito = CÓCEGAS
           setMood('happy', true);
           spawnParticles('sparkle', p.x, p.y, 7);
           playBeep('tap');
-          showToast('Cócegas! Haha!');
-          speakText('Ei, isso faz cócegas!');
+          showToast('Opa, pegou nas costelas.');
+          speakText('Ei, para com isso.');
         } else {
           // Toque rápido no meio do rosto = BOOP!
           setMood('surprised', true);
